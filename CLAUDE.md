@@ -5,7 +5,7 @@
 PR #32 a fost merge-uit în `main` la `9da9fcb`; aplicația v50 este în producție. NFL, NHL și MLS sunt finalizate; `npm test` și toate cele 13 smoke checks au trecut după merge. Documentația a fost sincronizată după livrare. MLB rămâne amânat. Următorul subiect cerut este o discuție despre rezumatele video; pentru următoarea etapă de dezvoltare, consultă [docs/PLAN-PERSONAL.md](docs/PLAN-PERSONAL.md).
 
 Sportul american pe românește (fost „Meciuri Florida”): echipele tale din NBA, NHL, NFL, MLS și
-MLB, implicit cele din Florida, cu ora României, rezultate, clasamente, profiluri de echipă și pagini de meci.
+MLB, implicit cele din zona Dallas–Fort Worth (din etapa 33; înainte Florida), cu ora României, rezultate, clasamente, profiluri de echipă și pagini de meci.
 Proiect pentru uz personal. Repo-ul a fost înainte jocul Airport Operations Manager (rămas în
 istoricul git, pe `main` până la merge-ul etapei 1).
 
@@ -185,6 +185,14 @@ baza `main` (altfel Netlify nu face preview) și se unesc o singură dată, la f
     orice meci (`event` în `/api/game`) și spre echipele altui pachet (`#echipa/heat` → `#club/…`), datele de rezervă,
     sursa vizitei păstrată pe sesiune, linia de playoff din clasamente. **Regulă:** orice verificare se face și ca
     vizitator public (fără `?eu=1`, memoria ștearsă), nu doar ca proprietar.
+
+33. **Dallas–Fort Worth implicit** (branch `stage-33-dallas`, v51). Pachetul nou `dfw` în `js/teams.js` (Mavericks `mavs`,
+    Stars `stars`, Cowboys `cowboys`, FC Dallas `fcdallas`, Texas Rangers `texrangers`) e `PACK`. Florida (`fl`) și New York
+    rămân pachete cunoscute de server (calendar, notificări, `?pack=`). „Acasă” = Texas și un oraș/stadion din zonă
+    (`towns`, `venues`; ESPN dă orașul FC Dallas ca „Toyota Stadium”). Butonul de oră SUA arată ora Dallas (Centrală,
+    `tz`/`tzName` pe pachet). Fără hartă (atlasul e doar pentru Florida) și fără `snapshot.json` de rezervă pentru DFW.
+    „Echipele mele”: lista veche din Florida nu se mai folosește; echipele din afara pachetului adăugate de proprietar
+    (`NBA-2`) trec în lista nouă (`carriedOver` în `js/mine.js`). Fereastra de bun venit nu mai apare în ediția personală.
 
 ## Promovare (în afara repo-ului)
 

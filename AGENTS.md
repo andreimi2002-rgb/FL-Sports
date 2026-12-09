@@ -16,7 +16,7 @@
 
 
 Sportul american pe românește (fost „Meciuri Florida”): echipele tale din NBA, NHL, NFL, MLS și
-MLB, implicit cele din Florida, cu ora României, rezultate, clasamente, profiluri de echipă și pagini de meci.
+MLB, implicit cele din zona Dallas–Fort Worth (din etapa 33, v51; înainte Florida; vezi CLAUDE.md), cu ora României, rezultate, clasamente, profiluri de echipă și pagini de meci.
 Proiect pentru uz personal. Repo-ul a fost înainte jocul Airport Operations Manager (rămas în
 istoricul git, pe `main` până la merge-ul etapei 1).
 

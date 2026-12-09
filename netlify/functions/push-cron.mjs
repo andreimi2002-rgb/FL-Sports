@@ -4,7 +4,7 @@ import { sendPush } from '../lib/webpush.mjs';
 import { subsStore, vapid, env } from '../lib/subs.mjs';
 import { due, markSent, morningWindow } from '../lib/notify.mjs';
 import { buildSchedule } from './schedule.mjs';
-import { packOf } from '../../js/teams.js';
+import { packOf, PACK } from '../../js/teams.js';
 import { clubGames, mergeGames } from '../lib/clubs.mjs';
 
 async function getJSON(url) {
@@ -18,7 +18,7 @@ async function getJSON(url) {
 // so a final whistle is noticed within one run.
 export async function currentGames(site, now = Date.now(), clubs = []) {
   // One schedule per pack of default teams the subscribers follow (Florida, New York), plus any other team.
-  const packs = [...new Set(['fl', ...clubs.map(packOf).filter(Boolean)])];
+  const packs = [...new Set([PACK, 'fl', ...clubs.map(packOf).filter(Boolean)])];
   const lists = await Promise.all(packs.map(p => getJSON(site + '/api/schedule' + (p === 'fl' ? '' : '?pack=' + p)).catch(() => buildSchedule(p))));
   const base = mergeGames(lists[0].games || [], lists.slice(1).flatMap(d => d.games || []));
   const games = clubs.length ? mergeGames(base, await clubGames(site, clubs)) : base;

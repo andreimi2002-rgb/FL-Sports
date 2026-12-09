@@ -113,18 +113,57 @@ const NEW_YORK = {
     fact: 'Au cele mai multe titluri din sportul american: 27 de World Series, ultimul în 2009.'
   }
 };
-export const ALL_TEAMS = { ...FLORIDA, ...NEW_YORK };
+// Dallas–Fort Worth metro area: the default pack of the personal edition since stage 33.
+const DALLAS = {
+  mavs: {
+    l: 'NBA', espn: 'Dallas Mavericks', s: 'Mavericks', ab: 'DAL', col: ['#00538C', '#ffffff'], metro: 'dfw', st: 'TX',
+    city: 'Dallas', arena: 'American Airlines Center', cap: 'aprox. 19.200', since: '1980',
+    titles: '1 titlu NBA (2011); finale și în 2006 și 2024', rivals: 'San Antonio Spurs, Houston Rockets',
+    fact: 'Dirk Nowitzki a jucat 21 de sezoane doar pentru Dallas, recordul NBA de loialitate față de un singur club.'
+  },
+  stars: {
+    l: 'NHL', espn: 'Dallas Stars', s: 'Stars', ab: 'DAL', col: ['#006847', '#ffffff'], metro: 'dfw', st: 'TX',
+    city: 'Dallas', arena: 'American Airlines Center', cap: 'aprox. 18.500', since: '1967 (ca Minnesota North Stars; în Dallas din 1993)',
+    titles: 'Cupa Stanley în 1999', rivals: 'Chicago Blackhawks, St. Louis Blues, Colorado Avalanche',
+    fact: 'Au venit din Minnesota în 1993; la mutarea în Texas, „North Stars” a pierdut „North”.'
+  },
+  cowboys: {
+    l: 'NFL', espn: 'Dallas Cowboys', s: 'Cowboys', ab: 'DAL', col: ['#003594', '#869397'], metro: 'dfw', st: 'TX',
+    city: 'Arlington (zona Dallas–Fort Worth)', arena: 'AT&T Stadium', cap: 'aprox. 80.000, extensibilă peste 100.000', since: '1960',
+    titles: '5 Super Bowl (VI, XII, XXVII, XXVIII, XXX)', rivals: 'Philadelphia Eagles, New York Giants, Washington Commanders',
+    fact: 'Poreclită „America’s Team”, de ani buni cea mai valoroasă echipă sportivă din lume în clasamentul Forbes.'
+  },
+  fcdallas: {
+    l: 'MLS', espn: 'FC Dallas', s: 'FC Dallas', ab: 'DAL', col: ['#E81F3E', '#1F3B6E'], metro: 'dfw', st: 'TX',
+    city: 'Frisco (zona Dallas)', arena: 'Toyota Stadium', cap: 'aprox. 20.500', since: '1996',
+    titles: 'U.S. Open Cup 1997 și 2016, Supporters’ Shield 2016', rivals: 'Houston Dynamo, Austin FC',
+    fact: 'Club fondator al MLS (pe atunci Dallas Burn); stadionul din Frisco găzduiește și National Soccer Hall of Fame.'
+  },
+  texrangers: {
+    l: 'MLB', espn: 'Texas Rangers', s: 'Rangers', ab: 'TEX', col: ['#003278', '#C0111F'], metro: 'dfw', st: 'TX',
+    city: 'Arlington (zona Dallas–Fort Worth)', arena: 'Globe Life Field', cap: 'aprox. 40.000', since: '1961 (ca Washington Senators; în Texas din 1972)',
+    titles: '1 World Series (2023)', rivals: 'Houston Astros',
+    fact: 'Primul titlu a venit în 2023, după ce pierduseră finalele din 2010 și 2011.'
+  }
+};
+export const ALL_TEAMS = { ...FLORIDA, ...NEW_YORK, ...DALLAS };
 
-// The packs of default teams. `regions`: states that count as "at home"; `busy`: how many of the pack's teams
-// playing make a "zi plină"; `map`: the Florida map; `strip`: the cities (weather) and stadiums on the home page.
+// The packs of default teams. `regions`: states that count as "at home"; `towns`: when the state is larger than
+// the metro area, only these towns and `venues` count (a Cowboys game in Houston is not at home); `busy`: how many of the
+// pack's teams playing make a "zi plină"; `map`: the Florida map; `tz` and `tzName`: the US clock of the toggle;
+// `strip`: the cities (weather) and stadiums on the home page.
 export const PACKS = {
   fl: { id: 'fl', name: 'Florida', keys: Object.keys(FLORIDA), regions: ['FL'], busy: 4, map: true, strip: { src: 'places', cities: ['miami', 'tampa', 'orlando', 'jacksonville'] } },
   ny: { id: 'ny', name: 'New York', keys: Object.keys(NEW_YORK), regions: ['NY', 'NJ'], busy: 3, map: false,
-    strip: { src: 'america', cities: ['new-york-city-ny', 'east-rutherford-nj'], venues: ['madison-square-garden', 'metlife-stadium', 'yankee-stadium'] } }
+    strip: { src: 'america', cities: ['new-york-city-ny', 'east-rutherford-nj'], venues: ['madison-square-garden', 'metlife-stadium', 'yankee-stadium'] } },
+  dfw: { id: 'dfw', name: 'Dallas–Fort Worth', keys: Object.keys(DALLAS), regions: ['TX'], towns: ['Dallas', 'Arlington', 'Frisco', 'Fort Worth', 'Irving'],
+    venues: ['American Airlines Center', 'AT&T Stadium', 'Globe Life Field', 'Toyota Stadium'],
+    busy: 3, map: false, tz: 'America/Chicago', tzName: 'ora Dallas (Centrală)',
+    strip: { src: 'america', cities: ['dallas-tx', 'arlington-tx', 'frisco-tx'], venues: ['american-airlines-center', 'at-and-t-stadium', 'globe-life-field', 'toyota-stadium'] } }
 };
 export const packOf = k => Object.values(PACKS).find(p => p.keys.includes(k))?.id || null;
-// Personal edition: the full experience on every device, without an owner marker.
-export const PACK = 'fl';
+// Personal edition: the full experience on every device, without an owner marker. Dallas–Fort Worth by default.
+export const PACK = 'dfw';
 export const HOME = PACKS[PACK];
 // Detect the existing Store wrapper for installation and push handling only.
 // The personal edition keeps all media enabled. ?app=web clears the wrapper marker.
@@ -153,16 +192,22 @@ export const DIVISIONS = {
   ALE: { l: 'MLB', t: 'MLB · AL East', members: ['Baltimore Orioles', 'Boston Red Sox', 'New York Yankees', 'Tampa Bay Rays', 'Toronto Blue Jays'] },
   ATLD: { l: 'NBA', t: 'NBA · Atlantic', members: ['Boston Celtics', 'Brooklyn Nets', 'New York Knicks', 'Philadelphia 76ers', 'Toronto Raptors'] },
   MET: { l: 'NHL', t: 'NHL · Metropolitan', members: ['Carolina Hurricanes', 'Columbus Blue Jackets', 'New Jersey Devils', 'New York Islanders', 'New York Rangers', 'Philadelphia Flyers', 'Pittsburgh Penguins', 'Washington Capitals'] },
-  NFCE: { l: 'NFL', t: 'NFL · NFC East', members: ['Dallas Cowboys', 'New York Giants', 'Philadelphia Eagles', 'Washington Commanders'] }
+  NFCE: { l: 'NFL', t: 'NFL · NFC East', members: ['Dallas Cowboys', 'New York Giants', 'Philadelphia Eagles', 'Washington Commanders'] },
+  SW: { l: 'NBA', t: 'NBA · Southwest', members: ['Dallas Mavericks', 'Houston Rockets', 'Memphis Grizzlies', 'New Orleans Pelicans', 'San Antonio Spurs'] },
+  CEN: { l: 'NHL', t: 'NHL · Central', members: ['Chicago Blackhawks', 'Colorado Avalanche', 'Dallas Stars', 'Minnesota Wild', 'Nashville Predators', 'St. Louis Blues', 'Utah Mammoth', 'Winnipeg Jets'] },
+  MLSW: { l: 'MLS', t: 'MLS · Conferința de Vest', conference: 'west' },
+  ALW: { l: 'MLB', t: 'MLB · AL West', members: ['Athletics', 'Houston Astros', 'Los Angeles Angels', 'Seattle Mariners', 'Texas Rangers'] }
 };
-export const DIVISION_OF = { heat: 'SE', magic: 'SE', panthers: 'ATL', lightning: 'ATL', dolphins: 'AFCE', bucs: 'NFCS', jaguars: 'AFCS', intermiami: 'MLSE', orlandocity: 'MLSE', marlins: 'NLE', rays: 'ALE', knicks: 'ATLD', rangers: 'MET', giants: 'NFCE', nycfc: 'MLSE', yankees: 'ALE' };
+export const DIVISION_OF = { heat: 'SE', magic: 'SE', panthers: 'ATL', lightning: 'ATL', dolphins: 'AFCE', bucs: 'NFCS', jaguars: 'AFCS', intermiami: 'MLSE', orlandocity: 'MLSE', marlins: 'NLE', rays: 'ALE', knicks: 'ATLD', rangers: 'MET', giants: 'NFCE', nycfc: 'MLSE', yankees: 'ALE',
+  mavs: 'SW', stars: 'CEN', cowboys: 'NFCE', fcdallas: 'MLSW', texrangers: 'ALW' };
 
 export const METROS = {
   jax: { n: 'Jacksonville', lat: 30.33, lon: -81.66, lx: -10, ly: -12, anc: 'end' },
   orl: { n: 'Orlando', lat: 28.54, lon: -81.38, lx: 14, ly: 4, anc: 'start' },
   tpa: { n: 'Tampa', lat: 27.95, lon: -82.46, lx: -14, ly: 4, anc: 'end' },
   mia: { n: 'Miami și sudul Floridei', short: 'Miami', lat: 25.95, lon: -80.25, lx: -14, ly: 4, anc: 'end' },
-  nyc: { n: 'New York', lat: 40.75, lon: -73.99, lx: 14, ly: 4, anc: 'start' }
+  nyc: { n: 'New York', lat: 40.75, lon: -73.99, lx: 14, ly: 4, anc: 'start' },
+  dfw: { n: 'Dallas–Fort Worth', short: 'Dallas', lat: 32.78, lon: -96.81, lx: 14, ly: 4, anc: 'start' }
 };
 
 // Lowercase, no accents: "Montréal Canadiens" and "Montreal Canadiens" compare equal.

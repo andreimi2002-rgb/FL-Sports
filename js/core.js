@@ -66,6 +66,13 @@ export function teamSide(t, l) {
   // by the New York pack) must not bring keys the page does not know.
   return { id: t.id ? String(t.id) : '', name: t.name, abbr: t.abbr || '', logo: t.logo, logoDark: t.logoDark, color: t.color, alt: t.alt, key: (t.key && TEAMS[t.key] ? t.key : null) || flKey(l, t.name) };
 }
+// Played in the pack's area? The state, and for a pack smaller than its state (Dallas–Fort Worth in Texas) the town
+// or the stadium (ESPN gives FC Dallas's town as "Toyota Stadium"); a game not yet placed counts by its home team.
+function atHome(x, H) {
+  if (!HOME.regions.includes(x.region)) return false;
+  if (!HOME.towns) return true;
+  return HOME.towns.includes(x.city) || !!HOME.venues?.includes(x.venue) || (!x.city && !x.venue && !!H.key);
+}
 // One game from any ESPN list (schedule, day scores, a team's season) -> the page's game object.
 export function toGame(x) {
   const d = new Date(x.date);
@@ -77,7 +84,7 @@ export function toGame(x) {
   const g = {
     id: String(x.id), l: x.l, d, tbd: x.tbd, state: x.state, detail: x.detail,
     H, A, h: x.home.name, a: x.away.name, hs: x.home.score, as: x.away.score,
-    v: x.venue, city: [x.city, x.region].filter(Boolean).join(', '), inFL: HOME.regions.includes(x.region), note: x.note || '', tv: x.tv || '', raw: x
+    v: x.venue, city: [x.city, x.region].filter(Boolean).join(', '), inFL: atHome(x, H), note: x.note || '', tv: x.tv || '', raw: x
   };
   g.teams = [H.key, A.key].filter(k => k && TEAMS[k]);
   g.derby = g.teams.length === 2;
@@ -213,8 +220,9 @@ export function oppInfo(l, name) {
 }
 
 /* ================= formatting ================= */
-export const TZ = { ro: 'Europe/Bucharest', fl: 'America/New_York' };
-export const TZNAME = { ro: 'ora României', fl: 'ora SUA (Est)' };
+// 'fl' is the US clock of the toggle (the name stayed from Florida): the active pack's time zone, Eastern by default.
+export const TZ = { ro: 'Europe/Bucharest', fl: HOME.tz || 'America/New_York' };
+export const TZNAME = { ro: 'ora României', fl: HOME.tzName || 'ora SUA (Est)' };
 export const fmtKey = {}, fmtTime = {}, fmtShort = {}, fmtHM = {};
 for (const k in TZ) {
   fmtKey[k] = new Intl.DateTimeFormat('en-CA', { timeZone: TZ[k], year: 'numeric', month: '2-digit', day: '2-digit' });

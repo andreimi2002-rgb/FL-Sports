@@ -19,11 +19,21 @@ function oldList() {
   const s = get(OLD);
   try { return JSON.parse(s || 'null')?.some?.(x => PACKS.fl.keys.includes(x?.id)) ? null : s; } catch (e) { return null; }
 }
+// The owner's Florida list when the default pack changed (Dallas–Fort Worth, stage 33): the new pack's teams,
+// plus the other teams the owner had added ('NBA-2'). Not saved until the list is changed.
+function carriedOver() {
+  if (PACK === 'fl') return null;
+  try {
+    const a = JSON.parse(get(OLD) || 'null');
+    return Array.isArray(a) ? [...defaults(), ...a.filter(x => x && parseClub(x.id))] : null;
+  } catch (e) { return null; }
+}
 export const MINE = { list: defaults(), custom: false };
 {
   try {
     const a = JSON.parse(get(KEY) || oldList() || 'null');
     if (Array.isArray(a)) { MINE.list = a.filter(x => x && (TEAMS[x.id] || parseClub(x.id))); MINE.custom = true; }
+    else { const c = carriedOver(); if (c) { MINE.list = c; MINE.custom = true; } }
   } catch (e) { /* ignore */ }
   set('flgames-fav', null);   // the old single favourite: the list replaces it
 }
@@ -46,14 +56,15 @@ export function toggleMine(id, meta = {}) {
   if (isMine(id)) trackEvent('follow');
   return isMine(id);
 }
-// Back to the eleven Florida teams.
+// Back to the default teams of the active pack.
 export function resetMine() { MINE.list = defaults(); MINE.custom = false; set(KEY, null); }
 
 /* ----- the first visit: "Ce echipe urmărești?" ----- */
 // A new visitor (the public pack, nothing chosen yet, never asked) is asked for their teams on the home page.
 // The owner's devices (Florida) are never asked. Answered or put off ("Mai târziu"), it does not come back.
 const WELCOMED = 'flgames-welcome';
-export const welcomeDue = () => PACK !== 'fl' && !MINE.custom && !get(WELCOMED);
+// Personal edition: the owner is never asked, whatever the default pack (Dallas–Fort Worth since stage 33).
+export const welcomeDue = () => false;
 export const setWelcomed = () => set(WELCOMED, '1');
 // The chosen teams replace the list. `metaOf(id)`: name, logo and colours of a team outside the pack.
 export function setMine(ids, metaOf) {

@@ -376,6 +376,8 @@ setInterval(() => { if (!document.hidden) load(); }, 15 * 60e3);
 // The pack's name and numbers in the page's fixed texts ("Jucate în New York", "cel puțin 3 echipe").
 document.querySelectorAll('[data-home]').forEach(el => { el.textContent = HOME.name; });
 document.querySelectorAll('[data-busy]').forEach(el => { el.textContent = HOME.busy; });
+// The US clock button names the pack's zone when it has its own (Dallas: Central time).
+if (HOME.tzName) $('tz-fl').textContent = HOME.tzName[0].toUpperCase() + HOME.tzName.slice(1);
 $('appver').textContent = 'Versiunea ' + APP_VERSION.replace(/^v/, '');
 loadPlaces()?.then(d => { if (!d) return; if (GAMES.length) { render(); if (!$('ov').hidden) route(true); } });
 setupAtlasWeather();
